@@ -125,7 +125,7 @@ def import_hf_to_megatron(
     os.environ.setdefault("WORLD_SIZE", "1")
     os.environ.setdefault("LOCAL_RANK", "0")
 
-    hf = PreTrainedFlux(hf_model)
+    hf = PreTrainedFlux(hf_model, **kwargs)
     bridge = FluxBridge()
     provider = bridge.provider_bridge(hf)
     provider.perform_initialization = False
