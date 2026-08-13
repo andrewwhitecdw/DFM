@@ -157,21 +157,13 @@ def test_flux_provider_virtual_pipeline_validation_fails(monkeypatch):
     """Test that FluxProvider raises assertion error for invalid virtual pipeline configuration."""
     _mock_parallel_state(monkeypatch)
 
+    # Failing case: ((5 + 5) // 2) % 3 == 2 != 0
     provider = FluxProvider(
-        num_joint_layers=10,
-        num_single_layers=20,
+        num_joint_layers=5,
+        num_single_layers=5,
         virtual_pipeline_model_parallel_size=3,
         pipeline_model_parallel_size=2,
     )
-
-    total_layers = provider.num_joint_layers + provider.num_single_layers
-    p_size = provider.pipeline_model_parallel_size
-    vp_size = provider.virtual_pipeline_model_parallel_size
-
-    # Should fail: (30 // 2) % 3 == 15 % 3 == 0 ✓ (actually this passes)
-    # Let's create a failing case: (10 // 2) % 3 == 5 % 3 == 2 ≠ 0
-    provider.num_joint_layers = 5
-    provider.num_single_layers = 5
 
     with pytest.raises(AssertionError, match="Make sure the number of model chunks is the same"):
         provider.provide()
