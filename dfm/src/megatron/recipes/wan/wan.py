@@ -157,7 +157,8 @@ def pretrain_config(
     if isinstance(precision_config, str):
         precision_config = get_mixed_precision_config(precision_config)
 
-    precision_config.grad_reduce_in_fp32 = False
+    if precision_config is not None:
+        precision_config.grad_reduce_in_fp32 = False
 
     if mock:
         dataset = WanMockDataModuleConfig(
