@@ -118,7 +118,7 @@ def parse_args():
     return parser.parse_args()
 
 
-def load_sharded_checkpoint(transformer, checkpoint_dir, device="cuda"):
+def load_sharded_checkpoint(transformer, checkpoint_dir, device="cuda", dtype=torch.bfloat16):
     import torch.distributed as dist
     from torch.distributed.checkpoint import FileSystemReader
     from torch.distributed.checkpoint import load as dist_load
@@ -139,7 +139,7 @@ def load_sharded_checkpoint(transformer, checkpoint_dir, device="cuda"):
         init_dist = True
 
     try:
-        transformer = transformer.to(device=device, dtype=torch.bfloat16)
+        transformer = transformer.to(device=device, dtype=dtype)
         fsdp_transformer = FSDP(transformer, use_orig_params=True, device_id=torch.device(device))
 
         FSDP.set_state_dict_type(
@@ -211,7 +211,7 @@ def main():
         elif consolidated_path.exists():
             pipe.transformer = load_consolidated_checkpoint(pipe.transformer, str(consolidated_path))
         elif sharded_dir.exists():
-            pipe.transformer = load_sharded_checkpoint(pipe.transformer, str(checkpoint_dir), device=device)
+            pipe.transformer = load_sharded_checkpoint(pipe.transformer, str(checkpoint_dir), device=device, dtype=torch_dtype)
     else:
         model_name = "original"
 
