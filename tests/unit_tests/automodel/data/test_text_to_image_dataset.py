@@ -379,8 +379,8 @@ class TestMultiShardLoading:
                     "prompt": f"Shard 1 prompt {idx}",
                     "image_path": f"/fake/shard1/image_{idx}.jpg",
                     "clip_hidden": torch.randn(1, 77, 768),
-                    "clip_pooled": torch.randn(1, 768),
-                    "t5_hidden": torch.randn(1, 256, 4096),
+                    "pooled_prompt_embeds": torch.randn(1, 768),
+                    "prompt_embeds": torch.randn(1, 256, 4096),
                 }
                 torch.save(data, cache_file)
                 shard1_data.append(
@@ -403,8 +403,8 @@ class TestMultiShardLoading:
                     "prompt": f"Shard 2 prompt {idx}",
                     "image_path": f"/fake/shard2/image_{idx}.jpg",
                     "clip_hidden": torch.randn(1, 77, 768),
-                    "clip_pooled": torch.randn(1, 768),
-                    "t5_hidden": torch.randn(1, 256, 4096),
+                    "pooled_prompt_embeds": torch.randn(1, 768),
+                    "prompt_embeds": torch.randn(1, 256, 4096),
                 }
                 torch.save(data, cache_file)
                 shard2_data.append(
@@ -431,3 +431,15 @@ class TestMultiShardLoading:
             dataset = TextToImageDataset(str(cache_dir))
 
             assert len(dataset) == 5  # 3 + 2 samples
+            # Verify items can be retrieved with correct embedding keys
+            for idx in range(len(dataset)):
+                item = dataset[idx]
+                assert "pooled_prompt_embeds" in item
+                assert "prompt_embeds" in item
+                assert "clip_hidden" in item
+            # Verify items can be retrieved with correct embedding keys
+            for idx in range(len(dataset)):
+                item = dataset[idx]
+                assert "pooled_prompt_embeds" in item
+                assert "prompt_embeds" in item
+                assert "clip_hidden" in item
