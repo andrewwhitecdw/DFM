@@ -34,6 +34,7 @@ Components:
 
 from dfm.src.megatron.model.common.normalization import RMSNorm
 from dfm.src.megatron.model.flux.flow_matching.flux_inference_pipeline import (
+    AutoEncoderConfig,
     ClipConfig,
     FlowMatchEulerDiscreteScheduler,
     FluxInferencePipeline,
