@@ -163,6 +163,12 @@ def _init_logging(rank):
         logging.basicConfig(level=logging.ERROR)
 
 
+def _get_dist_rank(default_rank=0):
+    if dist.is_initialized():
+        return dist.get_rank()
+    return default_rank
+
+
 def generate(args):
     rank = int(os.getenv("RANK", 0))
     world_size = int(os.getenv("WORLD_SIZE", 1))
@@ -246,7 +252,7 @@ def generate(args):
             pipeline_dtype=torch.float32,
         )
 
-        rank = dist.get_rank()
+        rank = _get_dist_rank(rank)
         if rank == 0:
             print("Running inference with tensor_parallel_size:", args.tensor_parallel_size)
             print("Running inference with context_parallel_size:", args.context_parallel_size)
