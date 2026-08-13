@@ -33,13 +33,13 @@ def common_broadcast(x: Tensor, y: Tensor) -> tuple[Tensor, Tensor]:
     ndims2 = y.ndim
 
     common_ndims = min(ndims1, ndims2)
-    for axis in range(common_ndims):
+    for axis in range(-1, -common_ndims - 1, -1):
         assert x.shape[axis] == y.shape[axis], "Dimensions not equal at axis {}".format(axis)
 
     if ndims1 < ndims2:
-        x = x.reshape(x.shape + (1,) * (ndims2 - ndims1))
+        x = x.reshape((1,) * (ndims2 - ndims1) + x.shape)
     elif ndims2 < ndims1:
-        y = y.reshape(y.shape + (1,) * (ndims1 - ndims2))
+        y = y.reshape((1,) * (ndims1 - ndims2) + y.shape)
 
     return x, y
 
