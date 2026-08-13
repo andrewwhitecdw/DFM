@@ -219,8 +219,8 @@ class FluxProcessor(BaseModelProcessor):
             latent = latent.unsqueeze(0).to(device).float()
 
             with torch.no_grad(), autocast(device_type=device_type, dtype=torch.float32):
-                # Undo scaling
-                latent = latent / vae.config.scaling_factor
+                # Undo encoding scaling: stored = (latent - shift_factor) * scaling_factor
+                latent = latent / vae.config.scaling_factor + vae.config.shift_factor
                 decoded = vae.decode(latent).sample
 
             # Check shape
