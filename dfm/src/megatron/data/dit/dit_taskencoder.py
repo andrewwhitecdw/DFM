@@ -101,6 +101,7 @@ class DiTTaskEncoder(DiffusionTaskEncoderWithSequencePacking):
 
         if t5_text_embeddings_seq_length > self.text_embedding_max_length:
             t5_text_embeddings = t5_text_embeddings[: self.text_embedding_max_length]
+        t5_text_embeddings_seq_length = t5_text_embeddings.shape[0]
         t5_text_mask = torch.ones(t5_text_embeddings_seq_length, dtype=torch.bfloat16)
 
         pos_ids = rearrange(
